@@ -1,13 +1,11 @@
 """
-Sabro Networks — Production Database Automated Backup & Cloudflare R2 Upload Script.
-Dumps active database (PostgreSQL / Neon, Turso Cloud, or SQLite), compresses,
-optionally encrypts with AES-256, and uploads to Cloudflare R2 object storage.
+Sabro Networks — Production Database Automated Backup & Archival CLI.
+Dumps active database (PostgreSQL, Turso Cloud, or SQLite), compresses,
+and uploads to Cloudflare R2 object storage (if configured) or archives locally.
 """
 import os
 import sys
 import gzip
-import shutil
-import tempfile
 from datetime import datetime, timezone
 
 # Ensure project root is in sys.path
@@ -20,7 +18,7 @@ def create_database_dump():
     """Dumps all database tables into a clean SQL backup string."""
     conn = db.get_db()
     lines = [
-        f"-- Sabro Networks Production Database Dump",
+        "-- Sabro Networks Production Database Dump",
         f"-- Generated: {datetime.now(timezone.utc).isoformat()}",
         f"-- Engine: {db.get_storage_engine_name()}",
         "BEGIN;\n"
@@ -64,7 +62,7 @@ def create_database_dump():
 
 
 def run_backup():
-    print(f"[*] Starting Sabro Networks automated backup...")
+    print("[*] Starting Sabro Networks automated backup...")
     print(f"[*] Active engine: {db.get_storage_engine_name()}")
     
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
