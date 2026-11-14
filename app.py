@@ -1913,7 +1913,73 @@ def delete_staff(id):
 @app.route("/recovery")
 @admin_only
 def recovery_page():
-    return redirect(url_for("staff_list"))
+    conn = db.get_db()
+    raw_staff = conn.execute("SELECT * FROM users WHERE role = 'Recovery Boy' ORDER BY id DESC").fetchall()
+    staff_list = []
+    for s in raw_staff:
+        s_dict = dict(s)
+        s_dict["name"] = s_dict.get("full_name") or s_dict.get("name") or s_dict.get("username")
+        count = conn.execute("SELECT COUNT(*) FROM invoices WHERE collected_by_staff_id = ? AND status = 'Paid'", (s["id"],)).fetchone()[0]
+        s_dict["collected_invoices_count"] = count
+        staff_list.append(s_dict)
+    total_recovered = conn.execute("SELECT COALESCE(SUM(total_collected), 0.0) FROM users WHERE role = 'Recovery Boy'").fetchone()[0]
+    conn.close()
+    return render_template("recovery.html", staff_list=staff_list, total_recovered=total_recovered)
+
+@app.route("/recovery/add", methods=["POST"])
+@admin_only
+def add_recovery_staff():
+    name = request.form.get("name", "").strip()
+    phone = request.form.get("phone", "").strip()
+    assigned_area = request.form.get("assigned_area", "").strip()
+    status = request.form.get("status", "Active").strip()
+    if not name:
+        flash("Recovery boy name is required.", "danger")
+        return redirect(url_for("recovery_page"))
+    
+    username = re.sub(r'[^a-zA-Z0-9]', '', name).lower()[:12] or "recboy"
+    conn = db.get_db()
+    existing = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+    if existing:
+        import random
+        username = f"{username}{random.randint(10, 99)}"
+    
+    pwd_hash = generate_password_hash("recovery123")
+    conn.execute("""
+        INSERT INTO users (full_name, username, password, role, phone, assigned_area, status, total_collected, created_at)
+        VALUES (?, ?, ?, 'Recovery Boy', ?, ?, ?, 0.0, date('now'))
+    """, (name, username, pwd_hash, phone, assigned_area, status))
+    conn.commit()
+    conn.close()
+    flash(f"Recovery boy '{name}' added successfully! (Username: {username})", "success")
+    return redirect(url_for("recovery_page"))
+
+@app.route("/recovery/delete/<int:id>", methods=["POST"])
+@admin_only
+def delete_recovery_staff(id):
+    conn = db.get_db()
+    conn.execute("UPDATE users SET status = 'Inactive' WHERE id = ? AND role = 'Recovery Boy'", (id,))
+    conn.commit()
+    conn.close()
+    flash("Recovery boy removed from active duty.", "success")
+    return redirect(url_for("recovery_page"))
+
+@app.route("/portal")
+def portal_redirect():
+    if session.get("customer_id"):
+        return redirect(url_for("customer_dashboard"))
+    return redirect(url_for("customer_login"))
+
+@app.route("/backup/gdrive_sync", methods=["POST"])
+@admin_only
+def trigger_gdrive_sync():
+    from storage.gdrive_sync import sync_database_to_gdrive
+    res = sync_database_to_gdrive()
+    if res["success"]:
+        flash(f"{res['message']} Live copy updated at {res['live_path']}", "success")
+    else:
+        flash(f"Google Drive sync notice: {res['message']}", "warning")
+    return redirect(url_for("settings_page"))
 
 # ================= CAPITAL INVESTMENTS (ADD & EDIT) =================
 @app.route("/investments", methods=["GET", "POST"])
@@ -2320,7 +2386,8 @@ def settings_page():
         setting_keys = [
             "isp_name", "tagline", "phone", "business_whatsapp", "email", "address", "currency",
             "jazzcash_no", "easypaisa_no", "bank_info",
-            "agency_name", "agency_tagline", "agency_url"
+            "agency_name", "agency_tagline", "agency_url",
+            "gdrive_sync_path", "gdrive_auto_sync"
         ]
         for key in setting_keys:
             val = request.form.get(key)
@@ -2333,7 +2400,15 @@ def settings_page():
     conn.close()
     storage_engine = db.get_storage_engine_name()
     is_turso = db.is_turso()
-    return render_template("settings.html", storage_engine=storage_engine, is_turso=is_turso)
+    from storage.gdrive_sync import get_configured_gdrive_path, is_gdrive_available
+    conn_chk = db.get_db()
+    gdrive_path = get_configured_gdrive_path(conn_chk)
+    gdrive_available = is_gdrive_available(gdrive_path) if gdrive_path else False
+    last_sync_row = conn_chk.execute("SELECT value FROM settings WHERE key = 'gdrive_last_synced'").fetchone()
+    gdrive_last_synced = last_sync_row[0] if last_sync_row else "Never"
+    conn_chk.close()
+    return render_template("settings.html", storage_engine=storage_engine, is_turso=is_turso,
+                           gdrive_path=gdrive_path, gdrive_available=gdrive_available, gdrive_last_synced=gdrive_last_synced)
 
 # ================= DATABASE BACKUP DOWNLOAD =================
 @app.route("/backup/db")

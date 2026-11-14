@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ settings.get('isp_name', 'Sabro Networks') }} | FTTH Billing & NOC System{% endblock %}</title>
+    <!-- Early theme detection to avoid FOUC (flash of unstyled content) -->
+    <script>
+        (function() {
+            var savedTheme = localStorage.getItem('sabro_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
     <!-- Favicon & Touch Icon -->
     <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/sabro_logo.jpg') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/sabro_logo.jpg') }}">
@@ -17,51 +24,133 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
+        /* ==========================================================================
+           ELECTRIC TELECOM ORANGE — DESIGN SYSTEM & TOKENS (DARK & LIGHT / WHITE)
+           ========================================================================== */
         :root {
-            --primary-corp: #2563eb;
-            --primary-hover: #1d4ed8;
-            --primary-light: #eff6ff;
-            --accent-amber: #d97706;
-            --accent-amber-light: #fffbeb;
-            --accent-emerald: #059669;
-            --accent-emerald-light: #ecfdf5;
-            --accent-rose: #dc2626;
-            --accent-rose-light: #fef2f2;
-            --sidebar-bg: #0b1120;
-            --sidebar-hover: #162033;
-            --sidebar-active: #1e293b;
-            --sidebar-text: #94a3b8;
-            --body-bg: #f1f5f9;
-            --surface-card: #ffffff;
-            --border-color: #e2e8f0;
-            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-            --card-shadow-hover: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+            /* Signature Electric Telecom Orange */
+            --brand-orange: #f97316;
+            --brand-orange-hover: #ea580c;
+            --brand-orange-deep: #c2410c;
+            --brand-orange-glow: rgba(249, 115, 22, 0.35);
+            --brand-orange-subtle: rgba(249, 115, 22, 0.12);
+            --brand-orange-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            --brand-orange-gradient-hover: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+
+            /* Universal Accents */
+            --accent-emerald: #10b981;
+            --accent-rose: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-cyan: #06b6d4;
+
+            /* Fonts */
             --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
 
+        /* ---------------- DARK THEME (DEFAULT) ---------------- */
+        [data-theme="dark"] {
+            --body-bg: #080c14;
+            --body-gradient: radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.08) 0%, transparent 45%), linear-gradient(180deg, #090e1a 0%, #060911 100%);
+            --surface-card: #0f172a;
+            --surface-card-hover: #141f36;
+            --surface-card-header: #0d1527;
+            --border-color: #1e293b;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --input-bg: #0b1120;
+            --input-border: #334155;
+            --input-color: #f8fafc;
+            --table-th-bg: #0b1220;
+            --table-th-color: #cbd5e1;
+            --table-hover-bg: #141f36;
+            --topbar-bg: rgba(11, 17, 32, 0.90);
+            --sidebar-bg: #060911;
+            --sidebar-border: #131b2e;
+            --sidebar-text: #94a3b8;
+            --sidebar-hover: #121a2d;
+            --sidebar-active: linear-gradient(90deg, rgba(249, 115, 22, 0.22) 0%, rgba(15, 23, 42, 0.95) 100%);
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.55);
+            --card-shadow-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.75);
+            --badge-bg-subtle: rgba(255, 255, 255, 0.06);
+        }
+
+        /* ---------------- LIGHT / WHITE THEME ---------------- */
+        [data-theme="light"] {
+            --body-bg: #f8fafc;
+            --body-gradient: radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.06) 0%, transparent 45%), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            --surface-card: #ffffff;
+            --surface-card-hover: #ffffff;
+            --surface-card-header: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-subtle: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --input-color: #0f172a;
+            --table-th-bg: #f8fafc;
+            --table-th-color: #475569;
+            --table-hover-bg: #f8fafc;
+            --topbar-bg: rgba(255, 255, 255, 0.92);
+            --sidebar-bg: #0b1120;
+            --sidebar-border: #1e293b;
+            --sidebar-text: #94a3b8;
+            --sidebar-hover: #162033;
+            --sidebar-active: linear-gradient(90deg, rgba(249, 115, 22, 0.22) 0%, rgba(30, 41, 59, 0.9) 100%);
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --card-shadow-hover: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+            --badge-bg-subtle: #f1f5f9;
+        }
+
+        /* Base Body */
         body {
             background-color: var(--body-bg);
-            background-image: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.04) 0%, transparent 45%), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            background-image: var(--body-gradient);
             font-family: var(--font-sans);
-            color: #0f172a;
+            color: var(--text-primary);
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
             text-rendering: optimizeLegibility;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
+        /* Top Optical Fiber Streamer */
+        .fiber-streamer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ea580c 0%, #f97316 25%, #fb923c 50%, #f97316 75%, #ea580c 100%);
+            background-size: 200% 100%;
+            animation: fiberStream 4s linear infinite;
+            z-index: 2050;
+            box-shadow: 0 0 12px var(--brand-orange-glow);
+            pointer-events: none;
+        }
+        @keyframes fiberStream {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Brand Logo */
         .brand-logo-img {
             width: 38px;
             height: 38px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #3b82f6;
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+            border: 2px solid var(--brand-orange);
+            box-shadow: 0 2px 10px var(--brand-orange-glow);
             transition: transform 0.2s ease;
         }
         .brand-logo-img:hover {
-            transform: scale(1.05);
+            transform: scale(1.06);
         }
 
         .pulse-indicator {
@@ -84,17 +173,29 @@
             font-family: var(--font-mono) !important;
         }
 
+        /* Typography & Theme-adaptive colors */
+        .text-dark { color: var(--text-primary) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        .text-secondary { color: var(--text-secondary) !important; }
+        .bg-light { background-color: var(--table-th-bg) !important; }
+        .border { border-color: var(--border-color) !important; }
+        .border-top { border-top-color: var(--border-color) !important; }
+        .border-bottom { border-bottom-color: var(--border-color) !important; }
+
+        /* Tables */
         .table {
-            --bs-table-border-color: #f1f5f9;
+            color: var(--text-primary);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--border-color);
         }
         .table thead th {
             font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            color: #475569;
-            background-color: #f8fafc;
-            border-bottom: 1.5px solid #e2e8f0;
+            color: var(--table-th-color) !important;
+            background-color: var(--table-th-bg) !important;
+            border-bottom: 1.5px solid var(--border-color) !important;
             padding-top: 0.85rem;
             padding-bottom: 0.85rem;
             white-space: nowrap;
@@ -102,45 +203,88 @@
         .table tbody td {
             padding-top: 0.85rem;
             padding-bottom: 0.85rem;
+            color: var(--text-primary);
+            border-bottom-color: var(--border-color);
         }
         .table-hover > tbody > tr {
             transition: background-color 0.12s ease;
         }
         .table-hover > tbody > tr:hover {
-            background-color: #f8fafc !important;
+            background-color: var(--table-hover-bg) !important;
         }
 
+        /* Buttons */
         .btn {
             font-family: var(--font-sans);
             letter-spacing: 0.1px;
-            border-radius: 8px;
+            border-radius: 9px;
             font-weight: 600;
             transition: all 0.18s ease;
         }
         .btn:active {
             transform: scale(0.98);
         }
+        .btn-orange, .btn-primary {
+            background: var(--brand-orange-gradient) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--brand-orange-hover) !important;
+            box-shadow: 0 2px 8px var(--brand-orange-glow);
+        }
+        .btn-orange:hover, .btn-primary:hover {
+            background: var(--brand-orange-gradient-hover) !important;
+            color: #ffffff !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.45);
+        }
+        .btn-outline-orange {
+            color: var(--brand-orange) !important;
+            border: 1.5px solid var(--brand-orange) !important;
+            background: transparent !important;
+        }
+        .btn-outline-orange:hover {
+            background: var(--brand-orange) !important;
+            color: #ffffff !important;
+        }
+
+        /* Theme Toggle Button */
+        .btn-theme-toggle {
+            background: var(--surface-card);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 9999px;
+            padding: 0.35rem 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-theme-toggle:hover {
+            border-color: var(--brand-orange);
+            color: var(--brand-orange);
+            transform: translateY(-1px);
+        }
 
         /* Sidebar Navigation */
         .sidebar {
-            width: 268px;
+            width: 272px;
             height: 100vh;
             background: var(--sidebar-bg);
             position: fixed;
             top: 0;
             left: 0;
             z-index: 1050;
-            border-right: 1px solid #1e293b;
+            border-right: 1px solid var(--sidebar-border);
             display: flex;
             flex-direction: column;
-            box-shadow: 4px 0 20px rgba(2, 6, 23, 0.25);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(2px);
+            background: rgba(8, 12, 20, 0.7);
+            backdrop-filter: blur(4px);
             z-index: 1040;
             opacity: 0;
             pointer-events: none;
@@ -171,7 +315,7 @@
         .sidebar .nav-link {
             color: var(--sidebar-text);
             padding: 0.62rem 1rem;
-            font-size: 0.875rem;
+            font-size: 0.86rem;
             display: flex;
             align-items: center;
             gap: 11px;
@@ -188,9 +332,9 @@
         }
         .sidebar .nav-link.active {
             color: #ffffff;
-            background: linear-gradient(90deg, rgba(37, 99, 235, 0.22) 0%, rgba(30, 41, 59, 0.9) 100%);
+            background: var(--sidebar-active);
             font-weight: 600;
-            border-left-color: #3b82f6;
+            border-left-color: var(--brand-orange);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         .sidebar .nav-link i {
@@ -200,7 +344,7 @@
         }
         .sidebar .nav-link.active i,
         .sidebar .nav-link:hover i {
-            color: #60a5fa;
+            color: #fb923c;
         }
         .nav-category {
             padding: 0.95rem 1.25rem 0.3rem 1.25rem;
@@ -222,11 +366,11 @@
         .sidebar-footer {
             padding: 0.85rem 1.25rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            background: #060a14;
+            background: #04070e;
         }
 
         .main-wrapper {
-            margin-left: 268px;
+            margin-left: 272px;
             padding: 1.35rem 1.85rem 2rem;
             min-height: 100vh;
             display: flex;
@@ -239,11 +383,11 @@
 
         /* Sticky Frosted Top Navbar */
         .top-navbar {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: var(--topbar-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             padding: 0.72rem 1.25rem;
-            border-radius: 13px;
+            border-radius: 14px;
             box-shadow: var(--card-shadow);
             border: 1px solid var(--border-color);
             margin-bottom: 1.45rem;
@@ -254,196 +398,116 @@
             position: sticky;
             top: 12px;
             z-index: 100;
-        }
-
-        /* Executive Hero Banner */
-        .hero-orange-banner {
-            background: linear-gradient(135deg, #0b1120 0%, #172554 58%, #1e40af 100%);
-            color: #ffffff;
-            padding: 1.6rem 1.9rem;
-            border-radius: 15px;
-            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 1.5rem;
+            transition: background 0.25s ease, border-color 0.25s ease;
         }
 
         /* Card & Stat Surface System */
         .card, .stat-card, .table-card {
             background: var(--surface-card);
             border: 1px solid var(--border-color);
-            border-radius: 13px;
+            border-radius: 14px;
             box-shadow: var(--card-shadow);
+            color: var(--text-primary);
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.18s ease;
         }
         .stat-card {
             padding: 1.25rem 1.35rem;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-            border-top: 3.5px solid #2563eb;
+            border-top: 3.5px solid var(--brand-orange);
         }
         .stat-card:hover {
             transform: translateY(-2px);
             box-shadow: var(--card-shadow-hover);
         }
-        .stat-card.border-success { border-top-color: #059669 !important; }
-        .stat-card.border-danger { border-top-color: #dc2626 !important; }
-        .stat-card.border-warning { border-top-color: #d97706 !important; }
-        .stat-card.border-primary { border-top-color: #2563eb !important; }
+        .stat-card.border-success { border-top-color: #10b981 !important; }
+        .stat-card.border-danger { border-top-color: #ef4444 !important; }
+        .stat-card.border-warning { border-top-color: #f59e0b !important; }
+        .stat-card.border-primary { border-top-color: var(--brand-orange) !important; }
 
-        /* Filter Chips Bar */
-        .filter-chips-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        .filter-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 0.42rem 0.9rem;
-            border-radius: 9999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #475569;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            text-decoration: none;
-            transition: all 0.16s ease;
-            cursor: pointer;
-        }
-        .filter-chip:hover {
-            background-color: #f8fafc;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-        .filter-chip.active {
-            background-color: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-        }
-        .filter-chip.active i {
-            color: #ffffff !important;
-        }
-
-        /* Primary CTA Buttons */
-        .btn-orange, .btn-primary {
-            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
-            color: #ffffff !important;
-            border: 1px solid #1d4ed8 !important;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
-        }
-        .btn-orange:hover, .btn-primary:hover {
-            background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%) !important;
-            color: #ffffff !important;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-        }
-        .btn-outline-orange {
-            color: #2563eb;
-            border: 1.5px solid #2563eb;
-            background: #ffffff;
-        }
-        .btn-outline-orange:hover {
-            background: #2563eb;
-            color: #ffffff;
-        }
-
-        /* Status Badges */
-        .badge-paid, .badge-active { background-color: #ecfdf5; color: #047857; font-weight: 700; border: 1px solid #a7f3d0; border-radius: 6px; padding: 0.28rem 0.6rem; }
-        .badge-unpaid, .badge-expired { background-color: #fef2f2; color: #b91c1c; font-weight: 700; border: 1px solid #fecaca; border-radius: 6px; padding: 0.28rem 0.6rem; }
-        .badge-orange { background-color: #fffbeb; color: #b45309; font-weight: 700; border: 1px solid #fde68a; border-radius: 6px; padding: 0.28rem 0.6rem; }
-        .badge-cyan { background-color: #eff6ff; color: #1d4ed8; font-weight: 700; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.28rem 0.6rem; }
-
+        /* Table Card */
         .table-card {
-            border-top: 3px solid #2563eb;
+            border-top: 3px solid var(--brand-orange);
             overflow: hidden;
         }
         .table-card .card-header {
-            background: #ffffff;
+            background: var(--surface-card-header);
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 1.25rem;
             font-weight: 700;
-            color: #0f172a;
+            color: var(--text-primary);
         }
 
-        /* Empty States */
-        .empty-state-box {
-            padding: 2.75rem 1.5rem;
-            text-align: center;
-        }
-        .empty-state-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            background: #eff6ff;
-            color: #2563eb;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.65rem;
-            margin-bottom: 0.85rem;
-            border: 1px solid #dbeafe;
-        }
+        /* Status Badges */
+        .badge-paid, .badge-active { background-color: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 6px; padding: 0.28rem 0.6rem; }
+        .badge-unpaid, .badge-expired { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; padding: 0.28rem 0.6rem; }
+        .badge-orange { background-color: var(--brand-orange-subtle); color: var(--brand-orange); font-weight: 700; border: 1px solid rgba(249, 115, 22, 0.35); border-radius: 6px; padding: 0.28rem 0.6rem; }
+        .badge-cyan { background-color: rgba(6, 182, 212, 0.15); color: #06b6d4; font-weight: 700; border: 1px solid rgba(6, 182, 212, 0.35); border-radius: 6px; padding: 0.28rem 0.6rem; }
 
-        /* Forms & Modals */
+        /* Forms & Inputs */
         .form-control, .form-select {
-            border: 1.5px solid #cbd5e1;
+            background-color: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            color: var(--input-color);
             border-radius: 9px;
             font-size: 0.9rem;
             padding: 0.54rem 0.85rem;
-            color: #0f172a;
-            background-color: #ffffff;
+            transition: all 0.15s ease;
         }
         .form-control:focus, .form-select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+            background-color: var(--input-bg);
+            border-color: var(--brand-orange);
+            color: var(--input-color);
+            box-shadow: 0 0 0 3px var(--brand-orange-glow);
             outline: 0;
         }
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
 
+        /* Modals & Dropdowns */
         .modal-content {
+            background-color: var(--surface-card);
+            color: var(--text-primary);
             border: 1px solid var(--border-color) !important;
-            border-radius: 15px;
-            box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.22) !important;
+            border-radius: 16px;
+            box-shadow: 0 20px 38px -10px rgba(0, 0, 0, 0.45) !important;
             overflow: hidden;
         }
-
-        /* Telecom Core Color Pills */
-        .core-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 9999px;
-            border: 1px solid #cbd5e1;
-            background-color: #f8fafc;
-            color: #334155;
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
         }
-        .core-blue { background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-        .core-orange { background-color: #fffbeb; color: #b45309; border-color: #fde68a; }
-        .core-green { background-color: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-        .core-brown { background-color: #fefce8; color: #854d0e; border-color: #fef08a; }
-        .core-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: currentColor; }
-
-        .clickable-copy {
-            cursor: pointer;
-            transition: opacity 0.15s;
+        .modal-footer {
+            background-color: var(--table-th-bg);
+            border-top: 1px solid var(--border-color);
         }
-        .clickable-copy:hover {
-            opacity: 0.78;
+        .dropdown-menu {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+        }
+        .dropdown-item {
+            color: var(--text-primary);
+            transition: all 0.14s ease;
+        }
+        .dropdown-item:hover, .dropdown-item:focus {
+            background-color: var(--table-hover-bg);
+            color: var(--brand-orange);
+        }
+        .dropdown-divider {
+            border-top-color: var(--border-color);
         }
 
-        /* Fixed Mobile App Bottom Bar */
+        /* Mobile Bottom Nav */
         .mobile-bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(255, 255, 255, 0.96);
+            background: var(--topbar-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -456,7 +520,7 @@
             align-items: center;
             justify-content: center;
             gap: 2px;
-            color: #64748b;
+            color: var(--text-muted);
             text-decoration: none;
             font-size: 0.68rem;
             font-weight: 600;
@@ -468,8 +532,8 @@
             font-size: 1.15rem;
         }
         .mobile-nav-item.active {
-            color: #2563eb;
-            background: #eff6ff;
+            color: var(--brand-orange);
+            background: var(--brand-orange-subtle);
         }
 
         /* Responsive Layout Overrides */
@@ -489,6 +553,9 @@
 </head>
 <body>
 
+    <!-- Fiber Laser Streamer Accent -->
+    <div class="fiber-streamer" aria-hidden="true"></div>
+
     <!-- Mobile Drawer Backdrop -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -499,7 +566,7 @@
                 <img src="{{ url_for('static', filename='img/sabro_logo.jpg') }}" alt="Sabro Networks Logo" class="brand-logo-img">
                 <div>
                     <div class="text-white fw-bold" style="font-size: 0.96rem; line-height: 1.2; letter-spacing: 0.2px;">{{ settings.get('isp_name', 'Sabro Networks') }}</div>
-                    <div style="font-size: 0.68rem; color: #60a5fa; font-weight: 600;">{{ settings.get('tagline', 'FTTH High-Speed Fiber') }}</div>
+                    <div style="font-size: 0.68rem; color: #fb923c; font-weight: 600;">{{ settings.get('tagline', 'FTTH High-Speed Fiber') }}</div>
                 </div>
             </div>
             <button type="button" class="btn btn-sm text-white-50 d-lg-none p-1" id="sidebarCloseBtn" aria-label="Close Menu">
@@ -541,21 +608,48 @@
                     </a>
 
                 {% else %}
-                    <!-- ADMIN FULL ACCESS NAVIGATION -->
-                    <div class="nav-category">Main Dashboard</div>
+                    <!-- ADMIN & NOC NAVIGATION — ORGANIZED PROFESSIONAL SUITE -->
+                    <div class="nav-category">NOC & Operations</div>
                     <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
                         <i class="bi bi-speedometer2"></i> Dashboard Overview
                     </a>
-
-                    <div class="nav-category">Subscribers & Billing</div>
                     <a href="{{ url_for('customers_list') }}" class="nav-link {% if request.endpoint == 'customers_list' %}active{% endif %}">
                         <i class="bi bi-people-fill"></i> Customers & PPPoE
                     </a>
                     <a href="{{ url_for('invoices_list') }}" class="nav-link {% if request.endpoint in ['invoices_list', 'print_invoice'] %}active{% endif %}">
-                        <i class="bi bi-receipt-cutoff"></i> Invoices & Recovery
+                        <i class="bi bi-receipt-cutoff"></i> Invoices & Receipts
+                    </a>
+                    <a href="{{ url_for('recovery_page') }}" class="nav-link {% if request.endpoint == 'recovery_page' %}active{% endif %}">
+                        <i class="bi bi-bicycle"></i> Recovery Desk
                     </a>
 
-                    <div class="nav-category">Field Ops & Support</div>
+                    <div class="nav-category">Finances & Ledgers</div>
+                    <a href="{{ url_for('expenses_page') }}" class="nav-link {% if request.endpoint == 'expenses_page' %}active{% endif %}">
+                        <i class="bi bi-wallet2"></i> Daily Expenses (Kharcha)
+                    </a>
+                    <a href="{{ url_for('deposits_page') }}" class="nav-link {% if request.endpoint == 'deposits_page' %}active{% endif %}">
+                        <i class="bi bi-shield-lock-fill"></i> Deposits & Advances
+                    </a>
+                    <a href="{{ url_for('investments_page') }}" class="nav-link {% if request.endpoint == 'investments_page' %}active{% endif %}">
+                        <i class="bi bi-piggy-bank-fill"></i> Capital Investments
+                    </a>
+                    <a href="{{ url_for('cashbook_page') }}" class="nav-link {% if request.endpoint == 'cashbook_page' %}active{% endif %}">
+                        <i class="bi bi-journal-text"></i> Financial Cashbook
+                    </a>
+
+                    <div class="nav-category">Network & Assets</div>
+                    <a href="{{ url_for('inventory_page') }}" class="nav-link {% if request.endpoint == 'inventory_page' %}active{% endif %}">
+                        <i class="bi bi-box-seam"></i> Network Inventory
+                    </a>
+                    <a href="{{ url_for('tariffs_list') }}" class="nav-link {% if request.endpoint == 'tariffs_list' %}active{% endif %}">
+                        <i class="bi bi-hdd-network-fill"></i> Internet Packages
+                    </a>
+                    <a href="{{ url_for('ftth_topology_page') }}" class="nav-link {% if request.endpoint == 'ftth_topology_page' %}active{% endif %}">
+                        <i class="bi bi-diagram-2"></i> Optical Topology & OLT
+                    </a>
+                    <a href="{{ url_for('network_map_page') }}" class="nav-link {% if request.endpoint == 'network_map_page' %}active{% endif %}">
+                        <i class="bi bi-geo-alt"></i> Network GIS Map
+                    </a>
                     <a href="{{ url_for('tickets_page') }}" class="nav-link {% if request.endpoint == 'tickets_page' %}active{% endif %}">
                         <i class="bi bi-headset"></i> Complaint Tickets
                     </a>
@@ -563,57 +657,29 @@
                         <i class="bi bi-person-badge-fill"></i> Staff & User Logins
                     </a>
 
-                    <div class="nav-category">Financials & Accounts</div>
-                    <a href="{{ url_for('investments_page') }}" class="nav-link {% if request.endpoint == 'investments_page' %}active{% endif %}">
-                        <i class="bi bi-piggy-bank-fill"></i> Capital Investments
-                    </a>
-                    <a href="{{ url_for('expenses_page') }}" class="nav-link {% if request.endpoint == 'expenses_page' %}active{% endif %}">
-                        <i class="bi bi-wallet2"></i> Daily Expenses (Kharcha)
-                    </a>
-                    <a href="{{ url_for('deposits_page') }}" class="nav-link {% if request.endpoint == 'deposits_page' %}active{% endif %}">
-                        <i class="bi bi-shield-lock-fill"></i> Deposits & Advances
-                    </a>
-
-                    <div class="nav-category">ISP Packages & Config</div>
-                    <a href="{{ url_for('tariffs_list') }}" class="nav-link {% if request.endpoint == 'tariffs_list' %}active{% endif %}">
-                        <i class="bi bi-hdd-network-fill"></i> FTTH Speed Packages
-                    </a>
+                    <div class="nav-category">Portals & System</div>
                     <a href="{{ url_for('settings_page') }}" class="nav-link {% if request.endpoint == 'settings_page' %}active{% endif %}">
-                        <i class="bi bi-gear-fill"></i> Business WhatsApp & Info
+                        <i class="bi bi-whatsapp text-success"></i> Business WhatsApp & Info
                     </a>
-
-                    <div class="nav-category">Optical Network & GIS</div>
-                    <a href="{{ url_for('ftth_topology_page') }}" class="nav-link {% if request.endpoint == 'ftth_topology_page' %}active{% endif %}">
-                        <i class="bi bi-diagram-2"></i> Optical Topology & OLT
+                    <a href="{{ url_for('portal_redirect') }}" target="_blank" class="nav-link">
+                        <i class="bi bi-box-arrow-up-right text-info"></i> Customer Info Portal
                     </a>
-                    <a href="{{ url_for('network_map_page') }}" class="nav-link {% if request.endpoint == 'network_map_page' %}active{% endif %}">
-                        <i class="bi bi-geo-alt"></i> Network GIS Map
-                    </a>
-                    <a href="{{ url_for('routers_page') }}" class="nav-link {% if request.endpoint == 'routers_page' %}active{% endif %}">
-                        <i class="bi bi-hdd-network"></i> Router Gateways
-                    </a>
-                    <a href="{{ url_for('inventory_page') }}" class="nav-link {% if request.endpoint == 'inventory_page' %}active{% endif %}">
-                        <i class="bi bi-box-seam"></i> Optical Inventory
-                    </a>
-                    <a href="{{ url_for('installations_page') }}" class="nav-link {% if request.endpoint == 'installations_page' %}active{% endif %}">
-                        <i class="bi bi-tools"></i> Field Installations
-                    </a>
-                    <a href="{{ url_for('cashbook_page') }}" class="nav-link {% if request.endpoint == 'cashbook_page' %}active{% endif %}">
-                        <i class="bi bi-journal-text"></i> Financial Cashbook
+                    <a href="{{ url_for('settings_page') }}#gdrive" class="nav-link">
+                        <i class="bi bi-google text-warning"></i> Google Drive Backup
                     </a>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Vshatkay Solutions Agency Badge -->
-        <div class="px-3 py-2 mx-3 mb-2 rounded-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(59, 130, 246, 0.25);">
+        <!-- Agency Engineering Badge -->
+        <div class="px-3 py-2 mx-3 mb-2 rounded-3" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(249, 115, 22, 0.25);">
             <div class="d-flex align-items-center gap-2">
-                <div class="rounded-2 d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 28px; height: 28px; background: linear-gradient(135deg, #2563eb, #1d4ed8); font-weight: 800; font-size: 0.72rem;">
-                    VS
+                <div class="rounded-2 d-flex align-items-center justify-content-center text-white flex-shrink-0" style="width: 28px; height: 28px; background: var(--brand-orange-gradient); font-weight: 800; font-size: 0.72rem;">
+                    SN
                 </div>
                 <div style="line-height: 1.15;">
                     <div class="text-white fw-bold" style="font-size: 0.74rem; letter-spacing: 0.3px;">{{ settings.get('agency_name', 'Vshatkay Solutions') }}</div>
-                    <div style="font-size: 0.63rem; color: #93c5fd;">Digital Agency & Engineering</div>
+                    <div style="font-size: 0.63rem; color: #fb923c;">Telecom Engineering & NOC</div>
                 </div>
             </div>
         </div>
@@ -644,27 +710,42 @@
                     <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle Navigation">
                         <i class="bi bi-list fs-5 text-dark"></i>
                     </button>
-                    <img src="{{ url_for('static', filename='img/sabro_logo.jpg') }}" alt="Logo" class="rounded-circle d-lg-none shadow-sm flex-shrink-0" style="width: 30px; height: 30px; object-fit: cover; border: 2px solid #2563eb;">
-                    <span class="badge badge-cyan text-uppercase d-none d-sm-inline px-2 py-1 flex-shrink-0" style="font-size: 0.7rem; letter-spacing: 0.6px;">NOC</span>
+                    <img src="{{ url_for('static', filename='img/sabro_logo.jpg') }}" alt="Logo" class="rounded-circle d-lg-none shadow-sm flex-shrink-0" style="width: 30px; height: 30px; object-fit: cover; border: 2px solid var(--brand-orange);">
+                    <span class="badge badge-orange text-uppercase d-none d-sm-inline px-2 py-1 flex-shrink-0" style="font-size: 0.7rem; letter-spacing: 0.6px;">NOC</span>
                     <h5 class="mb-0 fw-bold text-dark fs-6 fs-sm-5 text-truncate">{% block page_title %}Dashboard{% endblock %}</h5>
                 </div>
                 
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <!-- Real-time Live Network Clock -->
                     <div class="d-none d-xl-flex align-items-center gap-2 px-3 py-1 bg-light rounded-pill border text-muted small">
-                        <i class="bi bi-clock text-primary"></i>
+                        <i class="bi bi-clock text-orange" style="color: var(--brand-orange) !important;"></i>
                         <span id="liveClock" class="fw-semibold font-monospace" style="font-size: 0.76rem;">Live Time</span>
                     </div>
 
                     <!-- FTTH Core Live Indicator -->
-                    <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1 bg-white rounded-pill border shadow-sm">
+                    <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1 bg-light rounded-pill border shadow-sm">
                         <span class="pulse-indicator"></span>
-                        <span class="small fw-bold text-dark" style="font-size: 0.76rem;">FTTH System Active</span>
+                        <span class="small fw-bold text-dark" style="font-size: 0.76rem;">FTTH Active</span>
                     </div>
+
+                    <!-- Dark / White Theme Toggle Button -->
+                    <button type="button" class="btn-theme-toggle" id="themeToggleBtn" title="Switch Theme (Dark / Light Mode)">
+                        <i class="bi bi-sun-fill text-warning theme-icon-light d-none"></i>
+                        <i class="bi bi-moon-stars-fill text-orange theme-icon-dark" style="color: var(--brand-orange);"></i>
+                        <span class="small fw-semibold theme-toggle-text d-none d-sm-inline">Dark</span>
+                    </button>
+
+                    <!-- Google Drive Backup Quick Trigger -->
+                    <form action="{{ url_for('trigger_gdrive_sync') }}" method="POST" class="d-none d-lg-inline-block m-0" onsubmit="return confirm('Initiate immediate snapshot to linked Google Drive?');">
+                        <button type="submit" class="btn btn-sm btn-outline-orange py-1 px-2.5 shadow-sm d-flex align-items-center gap-1.5" title="Snapshot Database to Google Drive">
+                            <i class="bi bi-google"></i>
+                            <span class="d-none d-xl-inline small">GDrive Sync</span>
+                        </button>
+                    </form>
 
                     <!-- Keyboard Search Shortcut Badge -->
                     <button type="button" class="btn btn-sm btn-light border d-none d-lg-inline-flex align-items-center gap-1 py-1 px-2" data-bs-toggle="modal" data-bs-target="#shortcutsModal" title="View Keyboard Shortcuts (?)">
-                        <kbd style="font-size: 0.72rem; background:#ffffff; color:#2563eb; border:1px solid #bfdbfe; border-radius:4px; padding:1px 5px; font-weight:700;">?</kbd>
+                        <kbd style="font-size: 0.72rem; background:var(--surface-card); color:var(--brand-orange); border:1px solid var(--border-color); border-radius:4px; padding:1px 5px; font-weight:700;">?</kbd>
                         <span class="small text-muted">Shortcuts</span>
                     </button>
 
@@ -675,15 +756,16 @@
                             <i class="bi bi-lightning-charge-fill"></i>
                             <span class="fw-semibold">Fast Action</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border" style="border-color: #e2e8f0 !important; border-radius: 12px;">
-                            <li><h6 class="dropdown-header text-uppercase text-muted small fw-bold">Quick Operations</h6></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border">
+                            <li><h6 class="dropdown-header text-uppercase small fw-bold">Quick Operations</h6></li>
                             <li><a class="dropdown-item small py-2" href="{{ url_for('customers_list') }}"><i class="bi bi-person-plus text-primary me-2"></i> Add FTTH Subscriber</a></li>
                             <li><a class="dropdown-item small py-2" href="{{ url_for('tariffs_list') }}"><i class="bi bi-hdd-network text-info me-2"></i> Speed Packages</a></li>
-                            <li><a class="dropdown-item small py-2" href="{{ url_for('invoices_list') }}"><i class="bi bi-receipt text-success me-2"></i> Invoices & Billing Desk</a></li>
-                            <li><a class="dropdown-item small py-2" href="{{ url_for('tickets_page') }}"><i class="bi bi-headset text-warning me-2"></i> Register Support Ticket</a></li>
+                            <li><a class="dropdown-item small py-2" href="{{ url_for('invoices_list') }}"><i class="bi bi-receipt text-success me-2"></i> Invoices & Receipts</a></li>
+                            <li><a class="dropdown-item small py-2" href="{{ url_for('recovery_page') }}"><i class="bi bi-bicycle text-warning me-2"></i> Field Recovery Desk</a></li>
                             <li><a class="dropdown-item small py-2" href="{{ url_for('expenses_page') }}"><i class="bi bi-wallet2 text-danger me-2"></i> Add Daily Expense</a></li>
+                            <li><a class="dropdown-item small py-2" href="{{ url_for('investments_page') }}"><i class="bi bi-piggy-bank text-info me-2"></i> Capital Investments</a></li>
                             <li><hr class="dropdown-divider my-1"></li>
-                            <li><a class="dropdown-item small py-2" href="{{ url_for('backup_db') }}"><i class="bi bi-database-down text-primary me-2"></i> Instant Database Backup</a></li>
+                            <li><a class="dropdown-item small py-2" href="{{ url_for('backup_db') }}"><i class="bi bi-database-down text-primary me-2"></i> Download DB Backup</a></li>
                         </ul>
                     </div>
                     {% endif %}
@@ -692,7 +774,7 @@
                     <!-- Current User Dropdown -->
                     <div class="dropdown">
                         <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1 px-2 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="{{ current_user.avatar_url }}" alt="PFP" class="rounded-circle flex-shrink-0" style="width: 26px; height: 26px; object-fit: cover; border: 1.5px solid {% if current_user.role == 'Admin' %}#2563eb{% elif current_user.role == 'Complaint Boy' %}#f59e0b{% elif current_user.role == 'Recovery Boy' %}#10b981{% else %}#cbd5e1{% endif %};">
+                            <img src="{{ current_user.avatar_url }}" alt="PFP" class="rounded-circle flex-shrink-0" style="width: 26px; height: 26px; object-fit: cover; border: 1.5px solid var(--brand-orange);">
                             <span class="fw-semibold small d-none d-sm-inline">{{ current_user.name }}</span>
                             {% if current_user.role == 'Admin' %}
                                 <span class="badge bg-dark text-white small ms-1">{{ current_user.role }}</span>
@@ -704,10 +786,10 @@
                                 <span class="badge bg-light text-dark border small ms-1">{{ current_user.role }}</span>
                             {% endif %}
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border p-2" style="border-color: #e2e8f0 !important; min-width: 275px; border-radius: 14px;">
+                        <ul class="dropdown-menu dropdown-menu-end shadow border p-2" style="min-width: 275px;">
                             <li class="p-2 border-bottom mb-2 bg-light rounded-3">
                                 <div class="d-flex align-items-center gap-2">
-                                    <img src="{{ current_user.avatar_url }}" alt="Avatar" class="rounded-circle shadow-sm flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover; border: 2px solid {% if current_user.role == 'Admin' %}#2563eb{% elif current_user.role == 'Complaint Boy' %}#f59e0b{% elif current_user.role == 'Recovery Boy' %}#10b981{% else %}#cbd5e1{% endif %};">
+                                    <img src="{{ current_user.avatar_url }}" alt="Avatar" class="rounded-circle shadow-sm flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover; border: 2px solid var(--brand-orange);">
                                     <div class="overflow-hidden">
                                         <div class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;">{{ current_user.name }}</div>
                                         <div class="small text-muted font-monospace">@{{ current_user.username }}</div>
@@ -735,7 +817,7 @@
                             </li>
                             <li>
                                 <button type="button" class="dropdown-item small py-2 rounded-2 fw-semibold text-primary" data-bs-toggle="modal" data-bs-target="#changePfpModal">
-                                    <i class="bi bi-camera-fill me-2"></i> Update Profile Picture (PFP)
+                                    <i class="bi bi-camera-fill me-2" style="color: var(--brand-orange);"></i> Update Profile Picture (PFP)
                                 </button>
                             </li>
                             {% if current_user.area %}
@@ -765,7 +847,7 @@
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                        <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm border-0" role="alert">
                             <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -777,14 +859,14 @@
         </div>
 
         <!-- Global Agency & Telecom Footer -->
-        <footer class="mt-5 pt-3 pb-2 border-top" style="border-color: #e2e8f0 !important;">
+        <footer class="mt-5 pt-3 pb-2 border-top" style="border-color: var(--border-color) !important;">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
                 <div>
                     &copy; {{ now_year or 2026 }} <strong class="text-dark">{{ settings.get('isp_name', 'Sabro Networks') }}</strong> &bull; All Rights Reserved
                 </div>
                 <div class="d-flex align-items-center gap-2 flex-wrap justify-content-center">
-                    <span class="badge bg-dark text-white px-2.5 py-1 shadow-sm" style="font-size: 0.72rem; letter-spacing: 0.3px;">
-                        <i class="bi bi-code-slash text-info me-1"></i> Engineered by <strong>{{ settings.get('agency_name', 'Vshatkay Solutions') }}</strong>
+                    <span class="badge bg-dark text-white px-2.5 py-1 shadow-sm" style="font-size: 0.72rem; letter-spacing: 0.3px; border: 1px solid var(--border-color);">
+                        <i class="bi bi-code-slash text-orange me-1" style="color: var(--brand-orange) !important;"></i> Engineered by <strong>{{ settings.get('agency_name', 'Vshatkay Solutions') }}</strong>
                     </span>
                     <span class="text-muted small d-none d-sm-inline">&bull; {{ settings.get('agency_tagline', 'Software Engineering & Telecom Solutions Agency') }}</span>
                 </div>
@@ -837,9 +919,9 @@
                 <i class="bi bi-receipt"></i>
                 <span>Invoices</span>
             </a>
-            <a href="{{ url_for('tickets_page') }}" class="mobile-nav-item {% if request.endpoint == 'tickets_page' %}active{% endif %}">
-                <i class="bi bi-headset"></i>
-                <span>Tickets</span>
+            <a href="{{ url_for('recovery_page') }}" class="mobile-nav-item {% if request.endpoint == 'recovery_page' %}active{% endif %}">
+                <i class="bi bi-bicycle"></i>
+                <span>Recovery</span>
             </a>
         {% endif %}
         <button type="button" class="mobile-nav-item border-0 bg-transparent" id="mobileMenuBtn" aria-label="Open Navigation Menu">
@@ -867,23 +949,19 @@
             <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
                 <div class="modal-header bg-dark text-white">
                     <h6 class="modal-title fw-bold" id="shortcutsModalLabel">
-                        <i class="bi bi-keyboard me-2 text-info"></i> Keyboard Shortcuts
+                        <i class="bi bi-keyboard me-2" style="color: var(--brand-orange);"></i> Keyboard Shortcuts
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="list-group list-group-flush">
                         <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span><i class="bi bi-search text-primary me-2"></i> Focus Live Search</span>
+                            <span><i class="bi bi-search me-2" style="color: var(--brand-orange);"></i> Focus Live Search</span>
                             <kbd class="px-2 py-1 bg-light border text-dark fw-bold" style="font-family: var(--font-mono); font-size: 0.8rem;">/</kbd>
                         </div>
                         <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span><i class="bi bi-x-circle text-secondary me-2"></i> Clear / Unfocus Search</span>
-                            <kbd class="px-2 py-1 bg-light border text-dark fw-bold" style="font-family: var(--font-mono); font-size: 0.8rem;">Esc</kbd>
-                        </div>
-                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <span><i class="bi bi-question-circle text-primary me-2"></i> Open Shortcuts Cheat Sheet</span>
-                            <kbd class="px-2 py-1 bg-light border text-dark fw-bold" style="font-family: var(--font-mono); font-size: 0.8rem;">?</kbd>
+                            <span><i class="bi bi-brightness-high me-2 text-warning"></i> Toggle Dark / Light Theme</span>
+                            <kbd class="px-2 py-1 bg-light border text-dark fw-bold" style="font-family: var(--font-mono); font-size: 0.8rem;">Alt + T</kbd>
                         </div>
                         <div class="list-group-item d-flex justify-content-between align-items-center px-0">
                             <span><i class="bi bi-speedometer2 text-danger me-2"></i> Jump to Dashboard</span>
@@ -914,8 +992,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="alert alert-light border small text-muted mt-3 mb-0" style="background-color: #eff6ff; border-color: #bfdbfe !important;">
-                        <i class="bi bi-lightbulb-fill text-primary me-1"></i> <strong>Pro-Tip:</strong> Click any <span class="font-monospace text-primary">@username</span>, phone number, ticket #, or invoice # anywhere across the system to copy it instantly.
+                    <div class="alert alert-light border small text-muted mt-3 mb-0" style="background-color: var(--brand-orange-subtle); border-color: rgba(249, 115, 22, 0.3) !important;">
+                        <i class="bi bi-lightbulb-fill text-orange me-1" style="color: var(--brand-orange);"></i> <strong>Pro-Tip:</strong> Click any <span class="font-monospace text-orange" style="color: var(--brand-orange);">@username</span>, phone number, ticket #, or invoice # anywhere across the system to copy it instantly.
                     </div>
                 </div>
             </div>
@@ -925,6 +1003,36 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // --- Theme Switcher Logic ---
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('sabro_theme', theme);
+            const lightIcon = document.querySelector('.theme-icon-light');
+            const darkIcon = document.querySelector('.theme-icon-dark');
+            const themeText = document.querySelector('.theme-toggle-text');
+            if (theme === 'light') {
+                if (lightIcon) lightIcon.classList.remove('d-none');
+                if (darkIcon) darkIcon.classList.add('d-none');
+                if (themeText) themeText.textContent = 'Light';
+            } else {
+                if (lightIcon) lightIcon.classList.add('d-none');
+                if (darkIcon) darkIcon.classList.remove('d-none');
+                if (themeText) themeText.textContent = 'Dark';
+            }
+        }
+
+        const initialTheme = localStorage.getItem('sabro_theme') || 'dark';
+        applyTheme(initialTheme);
+
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                const next = current === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+            });
+        }
+
         function playFeedbackSound() {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1018,7 +1126,12 @@
                 }
             }
             else if (e.altKey && !e.ctrlKey && !e.shiftKey) {
-                if (e.key === '1') { window.location.href = "{{ url_for('dashboard') }}"; }
+                if (e.key.toLowerCase() === 't') {
+                    e.preventDefault();
+                    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+                    applyTheme(current === 'dark' ? 'light' : 'dark');
+                }
+                else if (e.key === '1') { window.location.href = "{{ url_for('dashboard') }}"; }
                 else if (e.key === '2') { window.location.href = "{{ url_for('customers_list') }}"; }
                 else if (e.key === '3') { window.location.href = "{{ url_for('invoices_list') }}"; }
                 else if (e.key === '4') { window.location.href = "{{ url_for('tickets_page') }}"; }
@@ -1090,23 +1203,24 @@
         }
     </script>
     {% block scripts %}{% endblock %}
+
     <!-- Change Profile Picture (PFP) Modal -->
     {% if current_user %}
     <div class="modal fade" id="changePfpModal" tabindex="-1" aria-labelledby="changePfpModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <form action="{{ url_for('update_profile_pfp') }}" method="POST" enctype="multipart/form-data">
                     <div class="modal-header bg-dark text-white">
                         <h6 class="modal-title fw-bold" id="changePfpModalLabel">
-                            <i class="bi bi-camera me-2 text-info"></i> Update Profile Picture (PFP)
+                            <i class="bi bi-camera me-2 text-orange" style="color: var(--brand-orange);"></i> Update Profile Picture (PFP)
                         </h6>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4 text-center">
                         <div class="mb-3">
                             <div class="position-relative d-inline-block">
-                                <img id="pfpPreviewImage" src="{{ current_user.avatar_url }}" alt="Profile Preview" class="rounded-circle shadow" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #2563eb;">
-                                <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-dark border text-info p-2">
+                                <img id="pfpPreviewImage" src="{{ current_user.avatar_url }}" alt="Profile Preview" class="rounded-circle shadow" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid var(--brand-orange);">
+                                <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-dark border text-orange p-2" style="color: var(--brand-orange);">
                                     <i class="bi bi-person-fill"></i>
                                 </span>
                             </div>
@@ -1117,16 +1231,16 @@
                         </div>
 
                         <div class="text-start mb-3">
-                            <label class="form-label fw-bold small text-dark"><i class="bi bi-cloud-arrow-up text-primary me-1"></i> Choose New Photo (PNG, JPG, WEBP, GIF)</label>
+                            <label class="form-label fw-bold small text-dark"><i class="bi bi-cloud-arrow-up text-orange me-1" style="color: var(--brand-orange);"></i> Choose New Photo (PNG, JPG, WEBP, GIF)</label>
                             <input type="file" name="pfp_file" id="pfpFileInput" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" required onchange="previewPfpUpload(this)">
                             <div class="form-text small text-muted">Square ratio works best. Max file size: 5MB.</div>
                         </div>
 
-                        <div class="alert alert-light border small text-muted text-start mb-0" style="background-color: #f8fafc;">
-                            <i class="bi bi-info-circle text-primary me-1"></i> Your avatar appears in top navbar, assigned tickets, and staff directories.
+                        <div class="alert alert-light border small text-muted text-start mb-0" style="background-color: var(--table-th-bg);">
+                            <i class="bi bi-info-circle text-orange me-1" style="color: var(--brand-orange);"></i> Your avatar appears in top navbar, assigned tickets, and staff directories.
                         </div>
                     </div>
-                    <div class="modal-footer bg-light">
+                    <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-orange btn-sm px-4 fw-bold"><i class="bi bi-check-lg me-1"></i> Upload & Save PFP</button>
                     </div>

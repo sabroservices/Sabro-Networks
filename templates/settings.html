@@ -11,7 +11,7 @@
             <div class="table-card p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-building me-2" style="color: #2563eb;"></i> ISP Brand & Network Identity
+                        <i class="bi bi-building me-2" style="color: #ea580c;"></i> ISP Brand & Network Identity
                     </h5>
                     <span class="badge badge-orange">General Config</span>
                 </div>
@@ -96,7 +96,7 @@
             </div>
 
             <!-- 4. Engineering Agency & Technology Partner (Vshatkay Solutions) -->
-            <div class="table-card p-4 mb-4" style="border: 1.5px solid rgba(37, 99, 235, 0.35);">
+            <div class="table-card p-4 mb-4" style="border: 1.5px solid rgba(234, 88, 12, 0.35);">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="fw-bold mb-0 text-dark">
                         <i class="bi bi-code-slash text-danger me-2"></i> Engineering Agency & Technology Partner
@@ -127,6 +127,66 @@
                 </button>
             </div>
         </form>
+
+                <!-- Google Drive Local Synchronization & Cloud Mirror -->
+        <div class="table-card p-4 mb-4 border" id="gdrive" style="border-left: 5px solid #f97316 !important;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1 text-dark">
+                        <i class="bi bi-google text-danger me-2"></i>
+                        <i class="bi bi-cloud-arrow-up-fill text-warning me-2"></i>
+                        Google Drive Synchronization & Backup
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Automatically mirrors your live ISP database and creates point-in-time snapshots in your linked Google Drive folder.
+                    </p>
+                </div>
+                <div>
+                    {% if gdrive_available %}
+                    <span class="badge bg-success px-3 py-2 fs-6 shadow-sm">
+                        <i class="bi bi-check-circle-fill me-1"></i> Google Drive Linked & Active
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6 shadow-sm">
+                        <i class="bi bi-folder-symlink me-1"></i> Path Not Detected
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="p-3 mb-3 rounded-3" style="background: var(--bg-main, #f8fafc); border: 1px solid var(--border-color, #e2e8f0);">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <div class="small fw-bold text-muted mb-1 text-uppercase">Google Drive Folder Path</div>
+                        <div class="font-monospace fw-bold text-dark fs-6 text-truncate">
+                            {{ gdrive_path or 'No path configured (Default scan: G:\\My Drive or %USERPROFILE%\\Google Drive)' }}
+                        </div>
+                        <div class="small text-muted mt-1">
+                            <i class="bi bi-clock-history me-1"></i> Last Synced: <strong>{{ gdrive_last_synced }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <form action="{{ url_for('trigger_gdrive_sync') }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-orange fw-bold px-3 py-2 shadow-sm w-100">
+                                <i class="bi bi-arrow-repeat me-1"></i> Sync to Google Drive Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label fw-bold small text-muted text-uppercase">Custom Google Drive Folder Path (Optional)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted font-monospace"><i class="bi bi-folder2-open"></i></span>
+                    <input type="text" name="gdrive_sync_path" form="settingsForm" class="form-control font-monospace" value="{{ settings.get('gdrive_sync_path', gdrive_path or '') }}" placeholder="e.g. G:\My Drive\Sabro Networks or C:\Users\YourName\Google Drive">
+                    <button class="btn btn-outline-secondary" type="submit" form="settingsForm">Update Path</button>
+                </div>
+                <div class="form-text small text-muted">
+                    Sabro Networks automatically creates a <code>Sabro Networks/</code> folder with your live database and timestamped backups inside.
+                </div>
+            </div>
+        </div>
 
         <!-- Database Storage Engine & Persistence Status -->
         <div class="table-card p-4 mb-4 border {% if is_turso %}border-success{% else %}border-warning{% endif %}">
@@ -190,7 +250,7 @@
     <!-- Right Column: Live Direct Result Preview (Instant Real-time Feedback) -->
     <div class="col-xl-5">
         <div style="position: sticky; top: 85px;">
-            <div class="table-card p-4 mb-4" style="background: rgba(255, 255, 255, 0.98); border: 2px solid #2563eb; box-shadow: 0 15px 35px -5px rgba(234, 88, 12, 0.2);">
+            <div class="table-card p-4 mb-4" style="background: rgba(255, 255, 255, 0.98); border: 2px solid #ea580c; box-shadow: 0 15px 35px -5px rgba(234, 88, 12, 0.2);">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                     <div>
                         <h6 class="fw-bold text-dark mb-0">

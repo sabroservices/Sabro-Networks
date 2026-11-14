@@ -16,12 +16,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --brand-primary: #2563eb;
-            --brand-primary-dark: #1d4ed8;
-            --accent-ember: #ea580c;
-            --accent-bright: #f97316;
-            --laser-cyan: #06b6d4;
-            --surface-obsidian: #070d19;
+            --brand-primary: #f97316;
+            --brand-primary-dark: #ea580c;
+            --brand-primary-deep: #c2410c;
+            --brand-glow: rgba(249, 115, 22, 0.4);
+            --surface-obsidian: #080c14;
+            --surface-card: #0f172a;
             --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
@@ -32,11 +32,11 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, #2563eb 0%, #06b6d4 25%, #f97316 50%, #06b6d4 75%, #2563eb 100%);
+            background: linear-gradient(90deg, #ea580c 0%, #f97316 25%, #fb923c 50%, #f97316 75%, #ea580c 100%);
             background-size: 200% 100%;
             animation: fiberLaserStream 4s linear infinite;
             z-index: 2000;
-            box-shadow: 0 0 12px rgba(37, 99, 235, 0.55), 0 0 6px rgba(6, 182, 212, 0.7);
+            box-shadow: 0 0 14px var(--brand-glow);
             pointer-events: none;
         }
         @keyframes fiberLaserStream {
@@ -47,11 +47,10 @@
         body {
             background-color: var(--surface-obsidian);
             background-image:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 40h80M40 0v80' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='1.8' fill='rgba(56,189,248,0.28)'/%3E%3C/svg%3E"),
-                radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.24) 0%, transparent 45%),
-                radial-gradient(circle at 82% 78%, rgba(234, 88, 12, 0.16) 0%, transparent 45%),
-                linear-gradient(145deg, #050914 0%, #0b1326 55%, #070b15 100%);
-            background-size: 80px 80px, 100% 100%, 100% 100%, 100% 100%;
+                radial-gradient(circle at 18% 22%, rgba(249, 115, 22, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(234, 88, 12, 0.14) 0%, transparent 45%),
+                linear-gradient(145deg, #050811 0%, #0c1222 55%, #070b16 100%);
+            background-size: 100% 100%;
             background-attachment: fixed;
             min-height: 100vh;
             display: flex;
@@ -64,7 +63,7 @@
 
         .login-card {
             background: #ffffff;
-            border-radius: 18px;
+            border-radius: 20px;
             box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
             width: 100%;
             max-width: 430px;
@@ -79,8 +78,8 @@
 
         .login-header {
             background:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24h48M24 0v48' stroke='rgba(255,255,255,0.035)' stroke-width='1'/%3E%3C/svg%3E"),
-                linear-gradient(155deg, #0f172a 0%, #172554 100%);
+                radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.25) 0%, transparent 70%),
+                linear-gradient(155deg, #090e1a 0%, #111a2e 100%);
             color: #ffffff;
             padding: 2.15rem 2rem 1.85rem;
             text-align: center;
@@ -88,16 +87,16 @@
             border-bottom: 3px solid var(--brand-primary);
         }
         .login-logo {
-            width: 82px;
-            height: 82px;
+            width: 84px;
+            height: 84px;
             object-fit: cover;
             border-radius: 50%;
-            border: 3px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 0 28px rgba(37, 99, 235, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 24px var(--brand-glow), 0 4px 12px rgba(0, 0, 0, 0.35);
             transition: transform 0.25s ease;
         }
         .login-logo:hover {
-            transform: scale(1.04);
+            transform: scale(1.05);
         }
 
         .pulse-indicator {
@@ -129,7 +128,7 @@
         }
         .auth-input-group:focus-within {
             border-color: var(--brand-primary);
-            box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+            box-shadow: 0 0 0 3.5px var(--brand-glow);
         }
         .auth-input-group .input-group-text {
             background-color: #f8fafc;
@@ -158,23 +157,23 @@
         }
 
         .btn-portal-submit {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
             color: #ffffff;
             font-weight: 700;
             border: none;
-            padding: 0.78rem 1.25rem;
+            padding: 0.8rem 1.25rem;
             border-radius: 10px;
             font-size: 0.96rem;
             width: 100%;
             letter-spacing: 0.2px;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 4px 14px var(--brand-glow);
         }
         .btn-portal-submit:hover, .btn-portal-submit:focus {
-            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
             color: #ffffff;
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.55);
         }
         .btn-portal-submit:active {
             transform: translateY(0);
@@ -193,7 +192,7 @@
         <h4 class="fw-bold mb-1 text-white" style="letter-spacing: -0.3px;">{{ settings.get('isp_name', 'Sabro Networks') }}</h4>
         <div class="small fw-medium text-white-50 d-flex align-items-center justify-content-center gap-2">
             <span class="pulse-indicator"></span>
-            <span>{{ settings.get('tagline', 'FTTH High-Speed Fiber Internet') }}</span>
+            <span style="color: #fb923c;">{{ settings.get('tagline', 'FTTH High-Speed Fiber Internet') }}</span>
         </div>
     </div>
 
@@ -206,7 +205,7 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show small mb-3 py-2 border-0 shadow-sm" role="alert">
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show small mb-3 py-2 border-0 shadow-sm" role="alert">
                         <i class="bi bi-info-circle-fill me-1"></i> {{ message }}
                         <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -218,7 +217,7 @@
             <div class="mb-3">
                 <label for="usernameField" class="form-label fw-semibold small text-secondary mb-1">Username</label>
                 <div class="input-group auth-input-group">
-                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <span class="input-group-text"><i class="bi bi-person-fill" style="color: var(--brand-primary);"></i></span>
                     <input type="text" name="username" id="usernameField" class="form-control font-monospace" required placeholder="Enter your username" autocomplete="username" autofocus>
                 </div>
             </div>
@@ -226,7 +225,7 @@
             <div class="mb-4">
                 <label for="passwordField" class="form-label fw-semibold small text-secondary mb-1">Password</label>
                 <div class="input-group auth-input-group">
-                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <span class="input-group-text"><i class="bi bi-lock-fill" style="color: var(--brand-primary);"></i></span>
                     <input type="password" name="password" id="passwordField" class="form-control" required placeholder="Enter your password" autocomplete="current-password">
                     <button class="btn btn-eye" type="button" id="togglePasswordBtn" title="Show or hide password" aria-label="Toggle password visibility">
                         <i class="bi bi-eye-slash" id="togglePasswordIcon"></i>
@@ -240,11 +239,11 @@
         </form>
 
         <div class="text-center text-muted mt-4 pt-3 border-top" style="font-size: 0.76rem; border-color: #f1f5f9 !important;">
-            <div>{{ settings.get('isp_name', 'Sabro Networks') }} &copy; {{ now_year }} &bull; Optical NOC Portal</div>
+            <div>{{ settings.get('isp_name', 'Sabro Networks') }} &copy; {{ now_year or 2026 }} &bull; Optical NOC Portal</div>
             <div class="d-inline-flex align-items-center gap-2 px-3 py-1 bg-light rounded-pill border mt-2">
                 <i class="bi bi-shield-check text-success"></i>
                 <span class="text-dark" style="font-size: 0.73rem;">
-                    Engineered by <strong style="color: #2563eb;">{{ settings.get('agency_name', 'Vshatkay Solutions') }}</strong>
+                    Engineered by <strong style="color: var(--brand-primary);">{{ settings.get('agency_name', 'Vshatkay Solutions') }}</strong>
                 </span>
             </div>
         </div>

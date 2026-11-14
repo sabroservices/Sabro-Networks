@@ -4,44 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ customer.full_name }} — Sabro Networks Subscriber Portal</title>
+    <link rel="icon" type="image/jpeg" href="/static/img/sabro_logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;
+            --brand-orange: #f97316;
+            --brand-orange-hover: #ea580c;
+            --brand-glow: rgba(249, 115, 22, 0.4);
             --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
         body {
-            background-color: #0f172a;
+            background-color: #080c14;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.12) 0%, transparent 45%),
+                linear-gradient(180deg, #090e1a 0%, #060911 100%);
             color: #f8fafc;
             font-family: var(--font-sans);
             min-height: 100vh;
             padding-bottom: 50px;
         }
         .portal-card {
-            background: #1e293b;
-            border: 1px solid #334155;
+            background: #0f172a;
+            border: 1px solid #1e293b;
             border-radius: 16px;
         }
         .text-slate-400 { color: #94a3b8 !important; }
         .text-slate-300 { color: #cbd5e1 !important; }
         .badge-active { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
         .badge-expired { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .btn-orange {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+            color: #ffffff !important;
+            border: none !important;
+            box-shadow: 0 4px 14px var(--brand-glow);
+        }
+        .btn-orange:hover {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+            color: #ffffff !important;
+        }
     </style>
 </head>
 <body>
     <!-- Top Header Navigation -->
-    <nav class="navbar navbar-dark border-bottom border-secondary border-opacity-25 px-3 py-3 mb-4" style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);">
+    <nav class="navbar navbar-dark border-bottom border-secondary border-opacity-25 px-3 py-3 mb-4" style="background: rgba(11, 17, 32, 0.95); backdrop-filter: blur(10px);">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
-                <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 38px; height: 38px; background: #2563eb; font-weight: 800;">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 38px; height: 38px; background: linear-gradient(135deg, #f97316, #ea580c); font-weight: 800;">
                     SN
                 </div>
                 <div>
                     <h6 class="mb-0 fw-bold text-white">{{ settings.get('isp_name', 'Sabro Networks') }}</h6>
-                    <div style="font-size: 0.7rem; color: #93c5fd;">FTTH Fiber Subscriber Portal</div>
+                    <div style="font-size: 0.7rem; color: #fb923c;">FTTH Fiber Subscriber Portal</div>
                 </div>
             </div>
             <div>
@@ -86,7 +102,7 @@
 
                 <div class="text-md-end">
                     <div class="text-slate-400 small">Package Plan</div>
-                    <h5 class="fw-bold text-primary mb-0">{{ tariff.name if tariff else 'Standard Plan' }} ({{ tariff.speed_mb if tariff else 10 }} Mbps)</h5>
+                    <h5 class="fw-bold mb-0" style="color: var(--brand-orange);">{{ tariff.name if tariff else 'Standard Plan' }} ({{ tariff.speed_mb if tariff else 10 }} Mbps)</h5>
                     <div class="small text-slate-300">{{ settings.get('currency', 'PKR') }} {{ "%.2f"|format(tariff.price if tariff else 0) }} / Month</div>
                 </div>
             </div>
@@ -111,8 +127,8 @@
         <!-- Invoices & Billing Section -->
         <div class="portal-card p-4 mb-4 shadow">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0 text-white"><i class="bi bi-receipt-cutoff text-primary me-2"></i> Invoices & Bills</h5>
-                <span class="badge bg-primary">{{ invoices|length }} Invoices</span>
+                <h5 class="fw-bold mb-0 text-white"><i class="bi bi-receipt-cutoff me-2" style="color: var(--brand-orange);"></i> Invoices & Bills</h5>
+                <span class="badge" style="background: var(--brand-orange);">{{ invoices|length }} Invoices</span>
             </div>
 
             <div class="table-responsive">
@@ -159,8 +175,8 @@
             </div>
 
             <!-- Payment Instructions Box -->
-            <div class="mt-4 p-3 rounded-3" style="background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3);">
-                <h6 class="fw-bold text-primary mb-2"><i class="bi bi-wallet2 me-1"></i> Payment Channels</h6>
+            <div class="mt-4 p-3 rounded-3" style="background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.3);">
+                <h6 class="fw-bold mb-2" style="color: var(--brand-orange);"><i class="bi bi-wallet2 me-1"></i> Payment Channels</h6>
                 <div class="row g-2 small text-slate-300">
                     <div class="col-md-4">
                         <strong class="text-white">JazzCash:</strong> {{ settings.get('jazzcash_no', 'Contact NOC') }}
@@ -178,8 +194,8 @@
         <!-- Support Tickets & Complaints Section -->
         <div class="portal-card p-4 shadow">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0 text-white"><i class="bi bi-headset text-warning me-2"></i> Support & Complaints</h5>
-                <button class="btn btn-sm btn-warning text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#newTicketModal">
+                <h5 class="fw-bold mb-0 text-white"><i class="bi bi-headset me-2" style="color: var(--brand-orange);"></i> Support & Complaints</h5>
+                <button class="btn btn-sm btn-orange fw-bold" data-bs-toggle="modal" data-bs-target="#newTicketModal">
                     <i class="bi bi-plus-lg me-1"></i> Submit Complaint
                 </button>
             </div>
@@ -199,7 +215,7 @@
                         {% if tickets %}
                             {% for tck in tickets %}
                             <tr class="border-bottom border-secondary border-opacity-25">
-                                <td class="font-monospace fw-bold text-primary">{{ tck.ticket_number }}</td>
+                                <td class="font-monospace fw-bold" style="color: var(--brand-orange);">{{ tck.ticket_number }}</td>
                                 <td>{{ tck.subject }}</td>
                                 <td>
                                     {% if tck.status == 'Resolved' %}
@@ -228,7 +244,7 @@
     <!-- Modal: Submit Complaint -->
     <div class="modal fade" id="newTicketModal" tabindex="-1">
         <div class="modal-dialog">
-            <form action="{{ url_for('customer_new_ticket') }}" method="POST" class="modal-content" style="background:#1e293b; color:#fff; border:1px solid #334155;">
+            <form action="{{ url_for('customer_new_ticket') }}" method="POST" class="modal-content" style="background:#0f172a; color:#fff; border:1px solid #1e293b;">
                 <div class="modal-header border-secondary">
                     <h6 class="modal-title fw-bold text-white"><i class="bi bi-headset me-2 text-warning"></i> Report Network Complaint</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -252,7 +268,7 @@
                 </div>
                 <div class="modal-footer border-secondary">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning text-dark btn-sm px-3 fw-bold">Submit Ticket</button>
+                    <button type="submit" class="btn btn-orange btn-sm px-3 fw-bold">Submit Ticket</button>
                 </div>
             </form>
         </div>
